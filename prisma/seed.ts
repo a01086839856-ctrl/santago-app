@@ -1,15 +1,25 @@
 // 초기 데이터 넣기 (DAR-001)  실행: npm run db:seed
 // - 산행 일정·탑승지를 지우고 처음부터 다시 넣는다. 그 일정에 걸린 예약·좌석·결제도 같이 지워진다.
 // - 앞으로 열릴 일정 5개 + 지난 일정 6개(마이페이지 통계 그래프용)
+// - 앞으로 열릴 일정 날짜는 "실행한 날 + 7·8·14·15·21일"로 잡는다. 날짜를 박아 두면 시간이 지나 목록에서 사라지기 때문
+//   (시연 전에 db:seed를 다시 돌리면 그때 기준으로 다시 잡힌다. db:seed는 예약을 지우므로 그 뒤 db:demo도 다시 실행)
 // - 좌표는 대략값이다. 지도 작업(SFR-008) 전에 카카오맵에서 확인해 고친다.
 import { config } from "dotenv";
 import type { Difficulty, Region } from "../generated/prisma/client";
 import { createPrismaClient } from "../lib/prisma-client";
+import { getTodayInKorea } from "../lib/dates";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
 
 const prisma = createPrismaClient();
+
+// 오늘(한국 시간)부터 days일 뒤 날짜 "YYYY-MM-DD"
+function daysFromToday(days: number): string {
+  const date = new Date(`${getTodayInKorea()}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
 
 type SeedSchedule = {
   title: string;
@@ -45,7 +55,7 @@ const UPCOMING: SeedSchedule[] = [
     mountain: "지리산",
     region: "GYEONGSANG",
     difficulty: "HARD",
-    hikeDate: "2026-11-28",
+    hikeDate: daysFromToday(7),
     course: "중산리 탐방지원센터 → 로타리대피소 → 천왕봉 → 중산리 원점 회귀",
     price: 45000,
     totalSeats: 41,
@@ -58,7 +68,7 @@ const UPCOMING: SeedSchedule[] = [
     mountain: "가지산",
     region: "GYEONGSANG",
     difficulty: "NORMAL",
-    hikeDate: "2026-11-29",
+    hikeDate: daysFromToday(8),
     course: "석남터널 → 가지산 정상 → 쌀바위 → 석남사",
     price: 30000,
     totalSeats: 41,
@@ -71,7 +81,7 @@ const UPCOMING: SeedSchedule[] = [
     mountain: "덕유산",
     region: "JEOLLA",
     difficulty: "NORMAL",
-    hikeDate: "2026-12-05",
+    hikeDate: daysFromToday(14),
     course: "무주리조트 → 설천봉 → 향적봉 → 중봉 → 원점 회귀",
     price: 40000,
     totalSeats: 28,
@@ -84,7 +94,7 @@ const UPCOMING: SeedSchedule[] = [
     mountain: "속리산",
     region: "CHUNGCHEONG",
     difficulty: "NORMAL",
-    hikeDate: "2026-12-06",
+    hikeDate: daysFromToday(15),
     course: "화북분소 → 문장대 → 신선대 → 법주사",
     price: 38000,
     totalSeats: 41,
@@ -97,7 +107,7 @@ const UPCOMING: SeedSchedule[] = [
     mountain: "신불산",
     region: "GYEONGSANG",
     difficulty: "EASY",
-    hikeDate: "2026-12-12",
+    hikeDate: daysFromToday(21),
     course: "간월재 → 신불산 정상 → 신불재 → 원점 회귀",
     price: 25000,
     totalSeats: 28,
