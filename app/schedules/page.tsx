@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getSchedules } from "@/lib/schedules";
 import ScheduleFilters from "@/components/ScheduleFilters";
+import AiSearchBox from "@/components/AiSearchBox";
 import { REGIONS, DIFFICULTIES } from "@/types";
 
 // SFR-001 산행 일정 목록 및 필터
@@ -11,6 +12,10 @@ type SchedulesPageProps = {
     region?: string | string[];
     difficulty?: string | string[];
     date?: string | string[];
+    from?: string | string[]; // AI 검색(SFR-012) 날짜 범위
+    to?: string | string[];
+    q?: string | string[]; // AI 검색 문장
+    ai?: string | string[];
   }>;
 };
 
@@ -29,11 +34,18 @@ export default async function SchedulesPage({
   const date =
     typeof params.date === "string" ? params.date : "";
 
+  // AI 검색(SFR-012, 윤태현)이 붙여 주는 값
+  const from = typeof params.from === "string" ? params.from : "";
+  const to = typeof params.to === "string" ? params.to : "";
+  const q = typeof params.q === "string" ? params.q : "";
+
   // 선택한 조건에 맞는 산행 일정 조회
   const schedules = await getSchedules({
     region,
     difficulty,
     date,
+    from,
+    to,
   });
 
   return (
@@ -46,6 +58,18 @@ export default async function SchedulesPage({
         <p className="mt-3 text-lg text-gray-600">
           원하는 산행을 찾아 편안하게 버스로 떠나보세요.
         </p>
+      </div>
+
+      {/* AI 자연어 검색 (SFR-012, 윤태현) */}
+      <div className="mb-6">
+        <AiSearchBox
+          q={q}
+          region={region}
+          difficulty={difficulty}
+          from={from}
+          to={to}
+          failed={params.ai === "fail"}
+        />
       </div>
 
       {/* 지역·난이도·날짜 필터 */}
