@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Difficulty, Region, Schedule } from "@/types";
 import { DIFFICULTIES, REGIONS } from "@/types";
+import { activeSeatWhere } from "@/lib/reservations";
+import { getTodayInKorea } from "@/lib/dates";
 
 // 산행 일정 검색 조건
 export type ScheduleFilters = {
@@ -24,15 +26,6 @@ function isDifficulty(value: string): value is Difficulty {
   return Object.prototype.hasOwnProperty.call(DIFFICULTIES, value);
 }
 
-// 오늘 날짜를 YYYY-MM-DD 형식으로 반환 (한국 시간 기준)
-function getTodayInKorea(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
 
 /*
   날짜 변환
@@ -50,14 +43,17 @@ function fromDbDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-// 일정과 함께 가져올 것: 탑승지(탑승 순서대로), 예약된 좌석 줄 수
-const scheduleInclude = {
-  boardingPoints: { orderBy: { sortOrder: "asc" } },
-  _count: { select: { seats: true } },
-} satisfies Prisma.ScheduleInclude;
+// 일정과 함께 가져올 것: 탑승지(탑승 순서대로), 지금 사용 중인 좌석 줄 수
+// (확정 예약 + 10분이 안 지난 결제 대기 예약. 결제하지 않고 시간이 지난 좌석은 빈 좌석으로 센다)
+function scheduleInclude() {
+  return {
+    boardingPoints: { orderBy: { sortOrder: "asc" } },
+    _count: { select: { seats: { where: activeSeatWhere() } } },
+  } satisfies Prisma.ScheduleInclude;
+}
 
 type ScheduleRow = Prisma.ScheduleGetPayload<{
-  include: typeof scheduleInclude;
+  include: ReturnType<typeof scheduleInclude>;
 }>;
 
 // DB 한 줄을 화면이 쓰는 Schedule 모양으로 바꾼다
@@ -72,7 +68,7 @@ function toSchedule(row: ScheduleRow): Schedule {
     course: row.course,
     price: row.price,
     totalSeats: row.totalSeats,
-    // 남은 좌석은 저장하지 않고 계산한다: 전체 좌석 - 예약된 좌석 줄 수
+    // 남은 좌석은 저장하지 않고 계산한다: 전체 좌석 - 지금 사용 중인 좌석 줄 수
     remainingSeats: Math.max(row.totalSeats - row._count.seats, 0),
     destination: {
       name: row.destName,
@@ -121,7 +117,7 @@ export async function getSchedules(
 
   const rows = await prisma.schedule.findMany({
     where,
-    include: scheduleInclude,
+    include: scheduleInclude(),
     orderBy: [{ hikeDate: "asc" }, { id: "asc" }],
   });
 
@@ -135,7 +131,7 @@ export async function getSchedule(
 ): Promise<Schedule | null> {
   const row = await prisma.schedule.findUnique({
     where: { id },
-    include: scheduleInclude,
+    include: scheduleInclude(),
   });
 
   return row ? toSchedule(row) : null;
