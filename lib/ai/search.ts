@@ -43,7 +43,8 @@ export function buildDateGuide(today: string): string {
   return [
     `오늘: ${today}(${WEEKDAYS[dow]})`,
     `이번 주말: ${dow === 0 ? today : thisSat} ~ ${thisSun}`,
-    `다음 주말: ${addDays(thisSat, 7)} ~ ${addDays(thisSat, 8)}`,
+    // 일요일에는 "이번 주말"이 오늘 하루뿐이고, 다음 주말은 바로 다음 토·일
+    `다음 주말: ${dow === 0 ? thisSat : addDays(thisSat, 7)} ~ ${dow === 0 ? addDays(thisSat, 1) : addDays(thisSat, 8)}`,
     `이번 달 남은 기간: ${today} ~ ${monthEnd}`,
     `다음 달: ${nextStart} ~ ${nextEnd}`,
     `앞으로 5주 날짜표: ${days.join(", ")}`,
