@@ -14,6 +14,8 @@ export type ScheduleFilters = {
   region?: string;
   difficulty?: string;
   date?: string;
+  from?: string; // 날짜 범위 시작 (AI 검색 SFR-012)
+  to?: string; // 날짜 범위 끝
 };
 
 // 지역 코드가 올바른지 확인
@@ -113,6 +115,18 @@ export async function getSchedules(
     const date = toDbDate(filters.date);
     if (!date) return [];
     hikeDate.equals = date;
+  } else {
+    // 날짜 범위 (AI 검색). 형식이 틀리면 결과 없음
+    if (filters.from) {
+      const from = toDbDate(filters.from);
+      if (!from) return [];
+      if (from > (hikeDate.gte as Date)) hikeDate.gte = from;
+    }
+    if (filters.to) {
+      const to = toDbDate(filters.to);
+      if (!to) return [];
+      hikeDate.lte = to;
+    }
   }
 
   const rows = await prisma.schedule.findMany({

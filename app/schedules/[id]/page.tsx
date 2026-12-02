@@ -1,5 +1,6 @@
 
 import KakaoMap from "@/components/KakaoMap";
+import AiHikeGuide from "@/components/AiHikeGuide";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSchedule } from "@/lib/schedules";
@@ -99,6 +100,9 @@ export default async function ScheduleDetailPage({
               </div>
             </dl>
           </section>
+
+          {/* SFR-011 AI 산행 안내 (윤태현) */}
+          <AiHikeGuide scheduleId={schedule.id} />
 
           <section className="rounded-2xl border border-gray-200 bg-white p-6">
             <h2 className="mb-3 text-2xl font-bold">
