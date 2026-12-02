@@ -15,10 +15,39 @@ export type AiSearchCondition = {
 
 export const MAX_QUERY_LENGTH = 100;
 
-function weekdayInKorea(): string {
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", weekday: "long" }).format(
-    new Date()
-  );
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+function addDays(ymd: string, days: number): string {
+  const date = new Date(`${ymd}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function weekdayOf(ymd: string): number {
+  return new Date(`${ymd}T00:00:00.000Z`).getUTCDay();
+}
+
+// AI가 요일·날짜 계산을 틀리지 않도록, 코드가 계산한 날짜표를 같이 준다
+export function buildDateGuide(today: string): string {
+  const dow = weekdayOf(today);
+  const thisSat = addDays(today, (6 - dow + 7) % 7);
+  const thisSun = dow === 0 ? today : addDays(thisSat, 1);
+  const [y, m] = today.split("-").map(Number);
+  const monthEnd = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const nextStart = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+  const nextEnd = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
+  const days = Array.from({ length: 35 }, (_, i) => {
+    const d = addDays(today, i);
+    return `${d}(${WEEKDAYS[weekdayOf(d)]})`;
+  });
+  return [
+    `오늘: ${today}(${WEEKDAYS[dow]})`,
+    `이번 주말: ${dow === 0 ? today : thisSat} ~ ${thisSun}`,
+    `다음 주말: ${addDays(thisSat, 7)} ~ ${addDays(thisSat, 8)}`,
+    `이번 달 남은 기간: ${today} ~ ${monthEnd}`,
+    `다음 달: ${nextStart} ~ ${nextEnd}`,
+    `앞으로 5주 날짜표: ${days.join(", ")}`,
+  ].join("\n");
 }
 
 function isDate(value: unknown): value is string {
@@ -61,10 +90,11 @@ export async function parseSearchQuery(query: string): Promise<AiSearchResult> {
     .join(", ");
 
   const system = `너는 산행 버스 예약 사이트의 검색 도우미야. 사용자의 문장을 검색 조건 JSON으로 바꿔.
-오늘은 ${getTodayInKorea()} (${weekdayInKorea()})이고, 시간대는 한국이야.
+날짜는 반드시 아래 날짜표에서 골라. 직접 요일을 계산하지 마.
+${buildDateGuide(getTodayInKorea())}
 - region: ${regionList} 중 하나의 코드. 도·시·산 이름으로 판단해(예: 부산·경남·울산·대구·경북 → GYEONGSANG). 모르면 null.
 - difficulty: ${difficultyList} 중 하나의 코드. "쉬운, 가볍게, 초보" → EASY, "힘든, 험한, 고수" → HARD. 말이 없으면 null.
-- from, to: 산행 날짜 범위 "YYYY-MM-DD". "이번 주말"이면 이번 주 토요일~일요일, "다음 달"이면 그 달 1일~말일, 하루면 from과 to가 같아. 날짜 말이 없으면 둘 다 null.
+- from, to: 산행 날짜 범위 "YYYY-MM-DD". "이번 주말", "다음 주말", "다음 달"은 날짜표의 값을 그대로 써. "다음 주"는 다음 주 월요일~일요일, 하루면 from과 to가 같아. 날짜 말이 없으면 둘 다 null.
 - 산 이름 자체로 검색하는 기능은 없어. 산 이름이 나오면 그 산의 지역으로만 바꿔.
 JSON만 답해. 예: {"region":"GYEONGSANG","difficulty":"EASY","from":"2026-12-12","to":"2026-12-13"}`;
 
