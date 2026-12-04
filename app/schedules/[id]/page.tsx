@@ -110,7 +110,17 @@ export default async function ScheduleDetailPage({
             </p>
 
             <div className="mb-6">
-              <KakaoMap points={schedule.boardingPoints} />
+              <KakaoMap
+  points={[
+    ...schedule.boardingPoints,
+    {
+      id: "destination",
+      name: `산행지: ${schedule.destination.name}`,
+      lat: schedule.destination.lat,
+      lng: schedule.destination.lng,
+    },
+  ]}
+/>
             </div>
 
             <ul className="space-y-4">
