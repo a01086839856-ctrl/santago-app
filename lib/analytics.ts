@@ -13,6 +13,8 @@ export type AnalyticsEvent =
   | "view_hike_schedule"
   | "view_hike_detail"
   | "begin_reservation"
+  | "begin_payment"
+  | "payment_success"
   | "view_reservation_history"
   | "view_ticket"
   | "view_mypage";
@@ -46,6 +48,23 @@ export function getAnalyticsPage(pathname: string) {
       path: "/schedules/detail",
       title: "산행 일정 상세",
       event: "view_hike_detail",
+    };
+  }
+
+  // 예약 단계: 결제 시작(결제 화면) → 결제 인증 성공(토스에서 돌아온 화면)
+  if (/^\/reservations\/\d+\/pay$/.test(pathname)) {
+    return {
+      path: "/reservations/pay",
+      title: "결제하기",
+      event: "begin_payment",
+    };
+  }
+
+  if (/^\/reservations\/\d+\/pay\/success$/.test(pathname)) {
+    return {
+      path: "/reservations/pay/success",
+      title: "결제 승인",
+      event: "payment_success",
     };
   }
 
