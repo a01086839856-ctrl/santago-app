@@ -1,101 +1,151 @@
-// 결제 대기 화면: 좌석 선점(SFR-003) → 결제(SFR-004)
-// - 윤태현(SFR-003): 예약 내용 확인, 결제 기한, 좌석 다시 고르기까지 만들어 둠
-// - 강도현(SFR-004): 아래 "결제 영역"에 토스페이먼츠 결제 위젯을 붙이고,
-//   결제 승인 뒤 reservations.status = CONFIRMED, expiresAt = null, payments 저장
+
+// SFR-004: 테스트 결제 승인 및 결과 페이지
+// 담당: 강도현
+
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+
 import { getCurrentUser } from "@/lib/auth/session";
-import { getReservationForPayment } from "@/lib/reservations";
-import { cancelHoldAndReselect } from "./actions";
+import { validatePaymentRequest } from "@/lib/payment-request";
+import { confirmReservationPayment } from "@/lib/payment-confirmation";
 
-function formatTimeInKorea(date: Date) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-}
+type SuccessPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    paymentKey?: string;
+    orderId?: string;
+    amount?: string;
+    error?: string;
+  }>;
+};
 
-export default async function PayPage({ params }: PageProps<"/reservations/[id]/pay">) {
+export default async function PaymentSuccessPage({
+  params,
+  searchParams,
+}: SuccessPageProps) {
   const { id } = await params;
+  const query = await searchParams;
   const reservationId = Number(id);
-  if (!Number.isInteger(reservationId) || reservationId <= 0) notFound();
 
-  const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(`/reservations/${reservationId}/pay`)}`);
+  if (
+    !Number.isSafeInteger(reservationId) ||
+    reservationId <= 0
+  ) {
+    notFound();
+  }
 
-  // 본인 예약만 보인다. 남의 예약 번호를 넣으면 404
-  const reservation = await getReservationForPayment(reservationId, user.id);
-  if (!reservation) notFound();
+  let payment;
 
-  const { expired } = reservation;
+  try {
+    payment = validatePaymentRequest({
+      paymentKey: query.paymentKey,
+      orderId: query.orderId,
+      amount: Number(query.amount),
+    });
+  } catch {
+    return (
+      <main className="mx-auto max-w-xl space-y-6 px-5 py-12">
+        <h1 className="text-3xl font-bold">
+          결제 정보 오류
+        </h1>
+
+        <p className="text-lg text-gray-600">
+          올바른 결제 정보를 확인할 수 없습니다.
+        </p>
+
+        <Link
+          href={`/reservations/${reservationId}/pay`}
+          className="block rounded-xl bg-green-700 p-4 text-center text-lg font-bold text-white"
+        >
+          결제 페이지 돌아가기
+        </Link>
+      </main>
+    );
+  }
+
+  const paymentInput = payment;
+
+  async function confirmPayment() {
+    "use server";
+
+    const user = await getCurrentUser();
+
+    if (!user) {
+      redirect("/login");
+    }
+
+    let confirmed = false;
+
+    try {
+      await confirmReservationPayment(
+        reservationId,
+        user.id,
+        paymentInput
+      );
+
+      confirmed = true;
+    } catch {
+      confirmed = false;
+    }
+
+    if (confirmed) {
+      redirect(`/reservations/${reservationId}/pay`);
+    }
+
+    const retryParams = new URLSearchParams({
+      paymentKey: paymentInput.paymentKey,
+      orderId: paymentInput.orderId,
+      amount: String(paymentInput.amount),
+      error: "1",
+    });
+
+    redirect(
+      `/reservations/${reservationId}/pay/success?${retryParams}`
+    );
+  }
 
   return (
-    <section className="mx-auto flex max-w-xl flex-col gap-6 py-6">
-      <h1 className="text-3xl font-bold">
-        {reservation.status === "CONFIRMED" ? "예약 확정" : "결제하기"}
-      </h1>
+    <main className="mx-auto max-w-xl space-y-6 px-5 py-12">
+      <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+        <h1 className="text-3xl font-bold">
+          테스트 결제 승인
+        </h1>
 
-      <dl className="grid grid-cols-[7rem_1fr] gap-y-3 rounded-2xl border border-gray-200 p-5 text-lg">
-        <dt className="text-gray-600">산행</dt>
-        <dd className="font-bold">{reservation.schedule.title}</dd>
-        <dt className="text-gray-600">날짜</dt>
-        <dd>{reservation.schedule.hikeDate.toISOString().slice(0, 10)}</dd>
-        <dt className="text-gray-600">탑승 장소</dt>
-        <dd>
-          {reservation.boardingPoint.name} ({reservation.boardingPoint.boardTime} 출발)
-        </dd>
-        <dt className="text-gray-600">좌석</dt>
-        <dd>{reservation.seats.map((seat) => `${seat.seatNumber}번`).join(", ")}</dd>
-        <dt className="text-gray-600">결제 금액</dt>
-        <dd className="font-bold">{reservation.amount.toLocaleString("ko-KR")}원</dd>
-      </dl>
-
-      {reservation.status === "CONFIRMED" && (
-        <p className="rounded-xl bg-green-50 p-4 text-lg text-green-900">
-          결제가 끝난 예약이에요. 마이페이지에서 탑승권을 확인하세요.
+        <p className="mt-4 text-lg text-gray-600">
+          서버 승인 후 예약이 확정됩니다.
         </p>
-      )}
 
-      {expired && (
-        <div className="flex flex-col gap-3 rounded-xl bg-red-50 p-4 text-lg text-red-800">
-          <p>결제 시간이 지나 좌석이 풀렸어요. 좌석을 다시 골라 주세요.</p>
-          <Link
-            href={`/schedules/${reservation.schedule.id}/seats`}
-            className="flex min-h-12 items-center justify-center rounded-xl bg-green-700 px-5 font-bold text-white"
-          >
-            좌석 다시 고르기
-          </Link>
-        </div>
-      )}
-
-      {reservation.status === "PENDING" && !expired && (
-        <>
-          <p className="rounded-xl bg-yellow-50 p-4 text-lg">
-            좌석을 잡아 두었어요.{" "}
-            <strong>
-              {reservation.expiresAt ? formatTimeInKorea(reservation.expiresAt) : ""}까지
-            </strong>{" "}
-            결제하지 않으면 좌석이 풀려요.
+        <div className="mt-6 rounded-xl bg-gray-50 p-5">
+          <p className="text-lg text-gray-500">
+            테스트 결제 금액
           </p>
 
-          {/* ───── 결제 영역 (SFR-004, 강도현) ───── */}
-          <div className="flex min-h-14 items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-4 text-lg text-gray-500">
-            토스페이먼츠 결제 위젯 자리 (SFR-004)
-          </div>
+          <p className="mt-2 text-3xl font-bold">
+            {payment.amount.toLocaleString("ko-KR")}원
+          </p>
+        </div>
 
-          <form action={cancelHoldAndReselect}>
-            <input type="hidden" name="reservationId" value={reservation.id} />
-            <input type="hidden" name="scheduleId" value={reservation.schedule.id} />
-            <button
-              type="submit"
-              className="flex min-h-12 w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-5 text-lg font-bold hover:bg-gray-50"
-            >
-              좌석 다시 고르기
-            </button>
-          </form>
-        </>
-      )}
-    </section>
+        {query.error === "1" && (
+          <div
+            role="alert"
+            className="mt-6 rounded-xl bg-red-50 p-4 text-lg text-red-800"
+          >
+            승인 상태를 확인하지 못했습니다.
+            새 결제를 시작하지 말고 관리자에게 문의해 주세요.
+          </div>
+        )}
+
+        <form action={confirmPayment} className="mt-6">
+          <button
+            type="submit"
+            className="min-h-14 w-full rounded-xl bg-green-700 px-5 py-4 text-xl font-bold text-white"
+          >
+            {query.error === "1"
+              ? "동일 주문 승인 다시 확인"
+              : "테스트 결제 승인 및 예약 확정"}
+          </button>
+        </form>
+      </section>
+    </main>
   );
 }
