@@ -17,6 +17,12 @@ type Props = {
 
 type KakaoLatLng = object;
 
+type RouteResult = {
+  path: { lat: number; lng: number }[];
+  distance: number;
+  duration: number;
+};
+
 type KakaoMapInstance = {
   setBounds: (
     bounds: InstanceType<KakaoMaps["LatLngBounds"]>,
@@ -27,6 +33,17 @@ type KakaoMapInstance = {
 };
 
 type KakaoMaps = {
+  Polyline: new (options: {
+    map: KakaoMapInstance;
+    path: KakaoLatLng[];
+    strokeWeight: number;
+    strokeColor: string;
+    strokeOpacity: number;
+    strokeStyle: string;
+  }) => {
+    setMap: (map: KakaoMapInstance | null) => void;
+  };
+
   LatLng: new (lat: number, lng: number) => KakaoLatLng;
 
   LatLngBounds: new () => {
@@ -103,10 +120,20 @@ export default function KakaoMap({ points }: Props) {
 
   const requestIdRef = useRef(0);
 
+  const routePolylineRef = useRef<
+  InstanceType<KakaoMaps["Polyline"]> | null
+  >(null);
+
+  const routeAbortRef = useRef<AbortController | null>(null);
+
   const [loaded, setLoaded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
+
+  const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeMessage, setRouteMessage] = useState("");
 
   const apiKey = process.env.NEXT_PUBLIC_KAKAO_MAP_JS_KEY;
 
@@ -215,6 +242,11 @@ if (point.id === "destination") {
       setMapReady(true);
       setLocating(false);
       setLocationMessage("");
+
+      // SFR-009: 운행 경로 상태 초기화
+      setRouteResult(null);
+      setRouteLoading(false);
+      setRouteMessage("");
     });
 
     return () => {
@@ -222,7 +254,19 @@ if (point.id === "destination") {
 
       requestIdRef.current += 1;
 
-      cleanupTasks.forEach((cleanup) => cleanup());
+  // 진행 중인 길찾기 API 요청 취소
+  if (routeAbortRef.current) {
+    routeAbortRef.current.abort();
+    routeAbortRef.current = null;
+  }
+
+  // 기존 운행 경로 제거
+  if (routePolylineRef.current) {
+    routePolylineRef.current.setMap(null);
+    routePolylineRef.current = null;
+  }
+
+  cleanupTasks.forEach((cleanup) => cleanup());
 
       if (myLocationRef.current) {
         myLocationRef.current.setMap(null);
@@ -233,8 +277,117 @@ if (point.id === "destination") {
     };
   }, [loaded, points]);
 
+    // SFR-009: 버스 운행 경로 조회
+  async function showBusRoute() {
+    const map = mapInstanceRef.current;
+    const maps = window.kakao?.maps;
+
+    if (!map || !maps) {
+      setRouteMessage("지도를 불러오는 중입니다.");
+      return;
+    }
+
+    if (points.length < 2) {
+      setRouteMessage("운행 경로를 조회할 좌표가 부족합니다.");
+      return;
+    }
+
+    // 이전 요청 취소
+    routeAbortRef.current?.abort();
+
+    const controller = new AbortController();
+    routeAbortRef.current = controller;
+
+    // 기존 경로 제거
+    if (routePolylineRef.current) {
+      routePolylineRef.current.setMap(null);
+      routePolylineRef.current = null;
+    }
+
+    setRouteLoading(true);
+    setRouteResult(null);
+    setRouteMessage("운행 경로를 조회하고 있습니다.");
+
+    try {
+      const response = await fetch("/api/directions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          points: points.map((point) => ({
+            lat: point.lat,
+            lng: point.lng,
+          })),
+        }),
+        signal: controller.signal,
+      });
+
+      const data = await response.json();
+
+      if (
+        controller.signal.aborted ||
+        mapInstanceRef.current !== map
+      ) {
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "운행 경로 조회에 실패했습니다."
+        );
+      }
+
+      const result: RouteResult = data;
+
+      if (!Array.isArray(result.path) || result.path.length < 2) {
+        throw new Error("표시할 운행 경로가 없습니다.");
+      }
+
+      // 도로 경로 좌표를 카카오맵 좌표로 변환
+const routePath = result.path.map(
+  (point) => new maps.LatLng(point.lat, point.lng)
+);
+
+// 지도에 운행 경로 표시
+routePolylineRef.current = new maps.Polyline({
+  map,
+  path: routePath,
+  strokeWeight: 6,
+  strokeColor: "#2563eb",
+  strokeOpacity: 0.9,
+  strokeStyle: "solid",
+});
+
+// 전체 운행 경로가 보이도록 지도 범위 조정
+const routeBounds = new maps.LatLngBounds();
+
+routePath.forEach((position) => {
+  routeBounds.extend(position);
+});
+
+map.setBounds(routeBounds, 50);
+
+setRouteResult(result);
+setRouteMessage("운행 경로를 조회했습니다.");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+
+      setRouteMessage(
+        error instanceof Error
+          ? error.message
+          : "운행 경로를 불러오지 못했습니다."
+      );
+    } finally {
+      if (routeAbortRef.current === controller) {
+        setRouteLoading(false);
+        routeAbortRef.current = null;
+      }
+    }
+  }
+
   // SFR-008: 사용자 현재 위치 표시
-  function showMyLocation() {
+    function showMyLocation() {
     const map = mapInstanceRef.current;
     const maps = window.kakao?.maps;
 
@@ -424,9 +577,27 @@ if (point.id === "destination") {
           disabled={!mapReady}
           className="min-h-12 rounded-xl border border-green-700 px-4 py-3 text-lg font-semibold text-green-800 hover:bg-green-50 disabled:opacity-50"
         >
-          전체 탑승지·산행지 보기
+                    전체 탑승지·산행지 보기
+        </button>
+
+        <button
+          type="button"
+          onClick={showBusRoute}
+          disabled={!mapReady || routeLoading || points.length < 2}
+          className="min-h-12 rounded-xl bg-green-700 px-4 py-3 text-lg font-semibold text-white hover:bg-green-800 disabled:bg-gray-400"
+        >
+          {routeLoading ? "경로 조회 중..." : "버스 운행 경로 보기"}
         </button>
       </div>
+
+        {routeMessage && (
+        <p
+          role="status"
+          className="mb-3 text-lg text-gray-700"
+        >
+          {routeMessage}
+        </p>
+      )}
 
       {locationMessage && (
         <p
@@ -435,6 +606,39 @@ if (point.id === "destination") {
         >
           {locationMessage}
         </p>
+      )}
+
+            {routeResult && (
+        <div className="mb-4 rounded-xl border border-green-200 bg-green-50 p-4">
+          <h3 className="mb-3 text-xl font-bold text-green-800">
+            버스 예상 운행 정보
+          </h3>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-lg text-gray-600">
+                총 이동 거리
+              </p>
+              <p className="text-2xl font-bold text-green-800">
+                {(routeResult.distance / 1000).toFixed(1)} km
+              </p>
+            </div>
+
+            <div>
+              <p className="text-lg text-gray-600">
+                예상 소요 시간
+              </p>
+              <p className="text-2xl font-bold text-green-800">
+                {Math.floor(routeResult.duration / 3600)}시간{" "}
+                {Math.floor((routeResult.duration % 3600) / 60)}분
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-3 text-base text-gray-600">
+            실제 운행 시간은 교통 상황에 따라 달라질 수 있습니다.
+          </p>
+        </div>
       )}
 
       <div
