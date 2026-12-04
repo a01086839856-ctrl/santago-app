@@ -32,6 +32,7 @@ type SeedSchedule = {
   totalSeats: number;
   bookedSeats: number; // 다른 회원이 이미 예약한 좌석 수 (남은 좌석·마감 화면 확인용)
   firstBoardTime: string; // 첫 탑승 시각
+  // 버스가 내려 주는 들머리(주차장·탐방안내소). 산 정상은 차도가 없어 길찾기 API가 경로를 못 찾는다(SFR-009)
   dest: { name: string; lat: number; lng: number };
 };
 
@@ -61,7 +62,7 @@ const UPCOMING: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 29,
     firstBoardTime: "05:30",
-    dest: { name: "지리산 천왕봉", lat: 35.3369, lng: 127.7306 },
+    dest: { name: "지리산 천왕봉 (중산리탐방안내소 하차)", lat: 35.3041, lng: 127.7493 },
   },
   {
     title: "가지산 영남알프스 능선 산행",
@@ -74,7 +75,7 @@ const UPCOMING: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 16,
     firstBoardTime: "07:00",
-    dest: { name: "가지산", lat: 35.617, lng: 129.003 },
+    dest: { name: "가지산 (석남터널 입구 하차)", lat: 35.6081, lng: 129.0256 },
   },
   {
     title: "덕유산 향적봉 눈꽃 산행",
@@ -87,7 +88,7 @@ const UPCOMING: SeedSchedule[] = [
     totalSeats: 28,
     bookedSeats: 25,
     firstBoardTime: "06:00",
-    dest: { name: "덕유산 향적봉", lat: 35.8603, lng: 127.7461 },
+    dest: { name: "덕유산 향적봉 (무주덕유산리조트 하차)", lat: 35.8896, lng: 127.732 },
   },
   {
     title: "속리산 문장대 산행",
@@ -100,7 +101,7 @@ const UPCOMING: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 41, // 마감 표시 확인용
     firstBoardTime: "06:00",
-    dest: { name: "속리산 문장대", lat: 36.5523, lng: 127.869 },
+    dest: { name: "속리산 문장대 (화북분소 하차)", lat: 36.5717, lng: 127.8929 },
   },
   {
     title: "신불산 억새 평원 가벼운 산행",
@@ -108,12 +109,12 @@ const UPCOMING: SeedSchedule[] = [
     region: "GYEONGSANG",
     difficulty: "EASY",
     hikeDate: daysFromToday(21),
-    course: "간월재 → 신불산 정상 → 신불재 → 원점 회귀",
+    course: "배내고개 → 간월재 → 신불산 정상 → 간월재 → 배내고개 원점 회귀",
     price: 25000,
     totalSeats: 28,
     bookedSeats: 8,
     firstBoardTime: "08:00",
-    dest: { name: "신불산", lat: 35.5453, lng: 129.0378 },
+    dest: { name: "신불산 (배내고개 주차장 하차)", lat: 35.581, lng: 129.0266 },
   },
 ];
 
@@ -130,7 +131,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 30,
     firstBoardTime: "07:00",
-    dest: { name: "황매산", lat: 35.487, lng: 127.981 },
+    dest: { name: "황매산 (정상주차장 하차)", lat: 35.4815, lng: 127.9829 },
   },
   {
     title: "덕유산 여름 계곡 산행",
@@ -143,7 +144,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 28,
     bookedSeats: 20,
     firstBoardTime: "06:00",
-    dest: { name: "덕유산 구천동", lat: 35.88, lng: 127.77 },
+    dest: { name: "덕유산 구천동 (탐방안내소 하차)", lat: 35.8897, lng: 127.7781 },
   },
   {
     title: "설악산 대청봉 무박 산행",
@@ -156,7 +157,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 28,
     bookedSeats: 26,
     firstBoardTime: "21:00",
-    dest: { name: "설악산 대청봉", lat: 38.1194, lng: 128.4653 },
+    dest: { name: "설악산 대청봉 (오색분소 하차)", lat: 38.0776, lng: 128.451 },
   },
   {
     title: "월출산 천황봉 산행",
@@ -169,7 +170,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 22,
     firstBoardTime: "06:00",
-    dest: { name: "월출산 천황봉", lat: 34.769, lng: 126.709 },
+    dest: { name: "월출산 천황봉 (천황주차장 하차)", lat: 34.7772, lng: 126.7214 },
   },
   {
     title: "주왕산 단풍 산행",
@@ -182,7 +183,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 39, // 시연 계정이 2석을 예약하면 마감
     firstBoardTime: "06:30",
-    dest: { name: "주왕산", lat: 36.395, lng: 129.155 },
+    dest: { name: "주왕산 (상의주차장 하차)", lat: 36.3903, lng: 129.1408 },
   },
   {
     title: "계룡산 관음봉 산행",
@@ -195,7 +196,7 @@ const PAST: SeedSchedule[] = [
     totalSeats: 41,
     bookedSeats: 18,
     firstBoardTime: "06:00",
-    dest: { name: "계룡산 관음봉", lat: 36.343, lng: 127.205 },
+    dest: { name: "계룡산 관음봉 (동학사주차장 하차)", lat: 36.3587, lng: 127.2387 },
   },
 ];
 
