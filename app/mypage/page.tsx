@@ -1,12 +1,16 @@
 
-// 마이페이지
-// SFR-005 예약 내역 조회 및 QR 탑승권
-// SFR-006 마이페이지 통계 그래프 4종
+// SFR-005: 예약 내역 및 QR 탑승권
+// SFR-006: 마이페이지 통계 그래프 4종
 // 담당: 강도현
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
+
 import { getCurrentUser } from "@/lib/auth/session";
+import { getMyStatistics } from "@/lib/my-statistics";
+import HikingStatistics from "@/components/HikingStatistics";
+
+export const dynamic = "force-dynamic";
 
 export default async function MyPage() {
   const user = await getCurrentUser();
@@ -15,8 +19,10 @@ export default async function MyPage() {
     redirect("/login?next=/mypage");
   }
 
+  const statistics = await getMyStatistics(user.id);
+
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-6 py-8">
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <header>
         <h1 className="text-3xl font-bold">
           마이페이지
@@ -27,6 +33,7 @@ export default async function MyPage() {
         </p>
       </header>
 
+      {/* SFR-005 예약 내역 */}
       <article className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="text-2xl font-bold">
           나의 예약 내역
@@ -45,22 +52,15 @@ export default async function MyPage() {
         </Link>
       </article>
 
-      <article className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-2xl font-bold">
-          나의 산행 통계
-        </h2>
-
-        <p className="mt-3 text-lg text-gray-600">
-          산행 통계 서비스 준비 중입니다.
-        </p>
-      </article>
+      {/* SFR-006 통계 그래프 */}
+      <HikingStatistics data={statistics} />
 
       <Link
         href="/schedules"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-gray-300 px-5 text-lg font-bold"
+        className="flex min-h-14 items-center justify-center rounded-xl border border-gray-300 px-5 text-lg font-bold hover:bg-gray-50"
       >
         산행 일정 둘러보기
       </Link>
-    </section>
+    </main>
   );
 }
