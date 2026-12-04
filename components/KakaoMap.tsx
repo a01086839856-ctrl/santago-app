@@ -373,6 +373,31 @@ setRouteMessage("운행 경로를 조회했습니다.");
     } catch (error) {
       if (controller.signal.aborted) return;
 
+      // 도로 경로를 못 찾으면 탑승지 → 산행지를 점선 직선으로라도 보여 준다
+      if (mapInstanceRef.current === map) {
+        const straightPath = points.map(
+          (point) => new maps.LatLng(point.lat, point.lng)
+        );
+
+        routePolylineRef.current = new maps.Polyline({
+          map,
+          path: straightPath,
+          strokeWeight: 5,
+          strokeColor: "#2563eb",
+          strokeOpacity: 0.8,
+          strokeStyle: "shortdash",
+        });
+
+        const straightBounds = new maps.LatLngBounds();
+        straightPath.forEach((position) => straightBounds.extend(position));
+        map.setBounds(straightBounds, 50);
+
+        setRouteMessage(
+          "도로 경로를 찾지 못해 탑승지와 산행지를 직선(점선)으로 이었습니다."
+        );
+        return;
+      }
+
       setRouteMessage(
         error instanceof Error
           ? error.message
