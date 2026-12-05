@@ -47,8 +47,8 @@ export default function HikingStatistics({
         </h2>
 
         <p className="mt-2 text-lg text-gray-600">
-          이번 달을 포함한 최근 6개월의
-          지난 산행 예약을 기준으로 집계합니다.
+          이번 달을 포함한 최근 6개월의 확정된 산행
+          예약(이번 달 다가오는 산행 포함)을 기준으로 집계합니다.
         </p>
       </header>
 
@@ -56,7 +56,7 @@ export default function HikingStatistics({
       <div className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-2xl border border-green-200 bg-green-50 p-5">
           <p className="text-lg text-green-800">
-            지난 산행 예약
+            산행 예약
           </p>
 
           <p className="mt-3 text-3xl font-bold text-green-800">
@@ -77,7 +77,7 @@ export default function HikingStatistics({
 
       {!hasRecords && (
         <div className="rounded-xl border bg-gray-50 p-5 text-lg text-gray-600">
-          최근 6개월 동안 날짜가 지난 확정 예약이
+          최근 6개월 동안 확정된 산행 예약이
           없습니다.
         </div>
       )}
@@ -90,7 +90,7 @@ export default function HikingStatistics({
           </h3>
 
           <p className="mt-2 text-lg text-gray-600">
-            월마다 예약한 지난 산행 횟수입니다.
+            월마다 예약한 산행 횟수입니다.
           </p>
 
           <div className="mt-5 h-64 w-full min-w-0">
@@ -277,6 +277,8 @@ export default function HikingStatistics({
                 <YAxis
                   width={75}
                   tick={AXIS_STYLE}
+                  // 예약이 없으면 0~10만원 눈금으로 (0.0001만 같은 표시 방지)
+                  domain={[0, (max: number) => Math.max(max, 100000)]}
                   tickFormatter={(value) =>
                     `${Number(value) / 10000}만`
                   }

@@ -1,6 +1,7 @@
 
 import KakaoMap from "@/components/KakaoMap";
 import AiHikeGuide from "@/components/AiHikeGuide";
+import KakaoDirectionsLink from "@/components/KakaoDirectionsLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSchedule } from "@/lib/schedules";
@@ -145,14 +146,14 @@ export default async function ScheduleDetailPage({
                     {point.address}
                   </p>
 
-                  <a
-                    href={`https://map.kakao.com/link/to/${encodeURIComponent(point.name)},${point.lat},${point.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <KakaoDirectionsLink
+                    name={point.name}
+                    lat={point.lat}
+                    lng={point.lng}
                     className="mt-3 inline-flex min-h-12 items-center text-lg font-semibold text-green-800 underline"
                   >
-                    카카오맵 길찾기
-                  </a>
+                    내 위치에서 길찾기 (카카오맵)
+                  </KakaoDirectionsLink>
                 </li>
               ))}
             </ul>
