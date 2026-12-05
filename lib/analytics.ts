@@ -17,7 +17,20 @@ export type AnalyticsEvent =
   | "payment_success"
   | "view_reservation_history"
   | "view_ticket"
-  | "view_mypage";
+  | "view_mypage"
+  | "landing_search"; // 랜딩 화면에서 AI 검색 실행 (디자인 개편)
+
+// 화면 이동이 아닌 행동(검색 버튼 누름 등) 이벤트를 보낸다.
+// 이용 통계에 동의해 GA가 켜져 있을 때만 전송된다. 개인정보와 검색 문장은 넣지 않는다.
+export function sendAnalyticsEvent(
+  event: AnalyticsEvent,
+  params: Record<string, string | number> = {}
+) {
+  if (typeof window === "undefined" || !isAnalyticsConfigured()) return;
+  const { gtag } = window as Window & { gtag?: (...args: unknown[]) => void };
+  // 바로 다른 화면으로 넘어가도 전송되도록 beacon 방식으로 보낸다
+  gtag?.("event", event, { ...params, transport_type: "beacon" });
+}
 
 export function getAnalyticsPage(pathname: string) {
   if (pathname === "/") {
