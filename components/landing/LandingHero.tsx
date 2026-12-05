@@ -162,7 +162,7 @@ export default function LandingHero({ userName }: { userName: string | null }) {
           aria-hidden="true"
           viewBox="0 0 430 220"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute -left-5 bottom-0 h-[min(220px,28dvh)] w-[calc(100%+40px)] will-change-transform"
+          className="pointer-events-none absolute -left-5 bottom-0 h-[min(220px,28dvh)] w-[calc(100%+40px)] will-change-transform md:h-[min(300px,32dvh)]"
         >
           <path d={ridge.d} fill={ridge.fill} fillOpacity={ridge.opacity} />
         </svg>
@@ -177,19 +177,20 @@ export default function LandingHero({ userName }: { userName: string | null }) {
       />
 
       {/* 글자·검색·버튼 */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-between px-5 pb-7 pt-14">
-        <p className="flex items-center gap-2.5 text-2xl font-bold tracking-tight" style={shadow}>
+      {/* 휴대폰: 폭 480px 가운데 / PC(768px 이상): 폭 1200px 안에서 왼쪽 정렬, 글자를 더 크게 */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-between px-5 pb-7 pt-14 md:max-w-[1200px] md:px-10 md:pb-20 md:pt-10">
+        <p className="flex items-center gap-2.5 text-2xl font-bold tracking-tight md:text-[28px]" style={shadow}>
           <LogoMark size={34} sunColor="#FFFFFF" />
           산타고
         </p>
 
-        <div className="rise-in flex flex-col gap-3.5 pt-10">
-          <h1 className="text-[34px] font-bold leading-tight tracking-tight" style={shadow}>
+        <div className="rise-in flex flex-col gap-3.5 pt-10 md:max-w-[560px] md:gap-4">
+          <h1 className="text-[34px] font-bold leading-tight tracking-tight md:text-[52px] lg:text-[60px]" style={shadow}>
             등산이 더 쉬워지는
             <br />
             버스 예약 플랫폼
           </h1>
-          <p className="mb-2 text-[19px]" style={shadow}>
+          <p className="mb-2 text-[19px] md:text-[22px]" style={shadow}>
             원하는 산까지, 버스 한 번에
           </p>
 

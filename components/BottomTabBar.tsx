@@ -1,5 +1,6 @@
 "use client";
 // 하단 고정 탭바: 홈(산행 일정) / 내 예약 / 마이페이지. 지금 화면의 탭은 딥그린으로 표시
+// 휴대폰·작은 태블릿(폭 768px 미만)에서만 보인다. PC에서는 헤더 메뉴(HeaderNav)를 쓴다
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -37,7 +38,7 @@ export default function BottomTabBar() {
   return (
     <nav
       aria-label="하단 메뉴"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-muted bg-surface pb-[env(safe-area-inset-bottom)] min-[481px]:border-x"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-muted bg-surface pb-[env(safe-area-inset-bottom)] min-[481px]:border-x md:hidden"
     >
       <ul className="grid h-[76px] grid-cols-3">
         {TABS.map((tab) => {

@@ -22,7 +22,7 @@ function Tile({
     <label
       className={`relative flex min-h-16 flex-col justify-center rounded-2xl px-3.5 py-1.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary ${
         active ? "border-2 border-primary bg-primary-soft" : "border border-muted bg-surface"
-      } ${wide ? "col-span-2" : ""}`}
+      } ${wide ? "col-span-2 md:col-span-1 lg:col-span-2" : ""}`}
     >
       <span className={`text-[15px] font-semibold ${active ? "text-primary" : "text-ink-sub"}`}>
         {label}
@@ -74,7 +74,7 @@ export default function ScheduleFilters() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-2">
       <Tile label="지역" active={Boolean(region)}>
         <select
           value={region}

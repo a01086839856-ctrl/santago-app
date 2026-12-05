@@ -32,7 +32,7 @@ export default function ScheduleCard({ schedule }: { schedule: Schedule }) {
   return (
     <Link
       href={`/schedules/${schedule.id}`}
-      className={`${cardClass} flex gap-3.5 p-3.5 transition-colors hover:border-sage focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+      className={`${cardClass} flex h-full gap-3.5 p-3.5 transition-colors hover:border-sage focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         soldOut ? "opacity-75" : ""
       }`}
     >
