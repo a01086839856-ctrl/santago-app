@@ -10,10 +10,10 @@ const BUTTON_BASE =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
-// md = 높이 54px(min-h-12, 기본 글자 18px 기준), lg = 63px(메인 버튼)
+// md = 높이 54px(min-h-12, 기본 글자 18px 기준), lg = 56px(화면의 메인 버튼)
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  md: "min-h-12 px-5 text-lg",
-  lg: "min-h-14 px-6 text-xl",
+  md: "min-h-12 px-5 text-[18px]",
+  lg: "min-h-[56px] px-6 text-[19px]",
 };
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
