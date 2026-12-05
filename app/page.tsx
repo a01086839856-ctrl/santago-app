@@ -1,18 +1,10 @@
-import Link from "next/link";
+import LandingHero from "@/components/landing/LandingHero";
+import { getSession } from "@/lib/auth/session";
 
-export default function HomePage() {
-  return (
-    <section className="flex flex-col items-start gap-4 py-10">
-      <h1 className="text-3xl font-bold">산행 버스, 좌석까지 한 번에</h1>
-      <p className="text-gray-600">
-        가고 싶은 산행 일정을 고르고, 탑승지와 좌석을 정해 예약하세요.
-      </p>
-      <Link
-        href="/schedules"
-        className="flex min-h-12 items-center rounded-lg bg-green-700 px-6 font-semibold text-white hover:bg-green-800"
-      >
-        산행 일정 보기
-      </Link>
-    </section>
-  );
+// 첫 화면(랜딩). 디자인 개편 A안 "새벽 능선": 산 사진 + 안개 인터랙션 + AI 검색 + 소셜 로그인
+// 로그인한 사람에게는 로그인 버튼 대신 인사와 "내 예약 보기"를 보여 준다.
+export default async function HomePage() {
+  const session = await getSession();
+
+  return <LandingHero userName={session?.name ?? null} />;
 }

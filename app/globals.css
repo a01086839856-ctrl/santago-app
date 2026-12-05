@@ -1,25 +1,162 @@
 @import "tailwindcss";
 
 /*
-  사용자가 40~60대 등산객이라 기본 글자 크기를 18px로 둔다.
-  Tailwind의 크기(rem)가 모두 이 값을 기준으로 커진다. 본문은 text-base(18px) 이상을 쓴다.
+  산타고 디자인 토큰 (2026-12 디자인 개편)
+  - 사용자가 40~60대 등산객이라 기본 글자 크기는 18px을 유지한다(팀 규칙).
+    Tailwind의 크기(rem)가 모두 이 값을 기준으로 커진다. 본문은 text-base(18px) 이상.
+  - 색 이름 ↔ 디자인 명세
+      primary       #2D5F3F  딥그린, 메인 버튼·강조   (명세 --color-primary)
+      primary-dark  #1A3D28  히어로·다크 섹션 배경      (명세 --color-primary-dark)
+      page          #FAF8F5  전체 배경(따뜻한 오프화이트) (명세 --color-bg)
+      surface       #FFFFFF  카드                        (명세 --color-surface)
+      muted         #EAE6DF  테두리·스켈레톤·비활성      (명세 --color-muted)
+      ink / ink-sub #1A1A1A / #6B6B6B  글자             (명세 --color-text / --color-text-sub)
+      danger        #E5484D  긴급·마감 경고 (막대·점)   (명세 --color-danger)
+      danger-ink    #C62F35  흰 바탕 위 경고 글자 (#E5484D는 글자로 쓰면 대비가 부족해서 따로 둠)
+      earth         #B87355  보조 차트색                (명세 --color-earth)
+      sage          #7BA89A  보조 차트색·능선
 */
+@theme {
+  --color-primary: #2d5f3f;
+  --color-primary-dark: #1a3d28;
+  --color-primary-soft: #eef4f0;
+  --color-page: #faf8f5;
+  --color-surface: #ffffff;
+  --color-muted: #eae6df;
+  --color-ink: #1a1a1a;
+  --color-ink-sub: #6b6b6b;
+  --color-danger: #e5484d;
+  --color-danger-ink: #c62f35;
+  --color-earth: #b87355;
+  --color-sage: #7ba89a;
+
+  /*
+    아직 새 디자인으로 다시 그리지 않은 화면(상세·좌석·결제·예약 내역·마이페이지)도
+    같은 색으로 보이도록, 기존 코드가 쓰던 green 계열을 브랜드 딥그린 계열로 바꿔 둔다.
+  */
+  --color-green-50: #eef4f0;
+  --color-green-100: #dcebe1;
+  --color-green-200: #bfd6c6;
+  --color-green-700: #2d5f3f;
+  --color-green-800: #1a3d28;
+  --color-green-900: #14301f;
+
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 html {
   font-size: 18px;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #1f2937;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+/* 스켈레톤(로딩 중 카드 모양) */
+.skeleton {
+  background: linear-gradient(90deg, #eae6df 25%, #f4f1ec 50%, #eae6df 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* 카드 스크롤 페이드인: components/ui/Reveal.tsx가 is-visible을 붙인다 */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 버튼 리플: components/ui/RippleEffect.tsx가 data-ripple 요소 안에 원을 넣는다 */
+[data-ripple] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ripple-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ripple 600ms ease-out forwards;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* 랜딩: 켄번스, 글자 페이드인, 하단 안개 흐름 */
+@keyframes kenburns {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fog-drift {
+  0%,
+  100% {
+    transform: translateX(-10%);
+  }
+  50% {
+    transform: translateX(6%);
+  }
+}
+.kenburns {
+  animation: kenburns 3s ease-out both;
+}
+.rise-in {
+  animation: rise-in 0.9s 0.25s ease-out both;
+}
+.fog-drift {
+  animation: fog-drift 8s ease-in-out infinite;
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에게는 애니메이션을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .rise-in,
+  .fog-drift,
+  .skeleton,
+  .ripple-dot {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

@@ -111,6 +111,15 @@ types/                팀 공용 데이터 모양(index.ts)
 - 사용자는 40~60대 등산객이다. 본문 글자는 18px 이상(`text-base` 이상), 버튼은 높이 48px 이상(`min-h-12`)으로 만든다.
 - `text-sm`, `text-xs`는 날짜 옆 보조 정보처럼 꼭 필요할 때만 쓴다.
 
+### 디자인 토큰·공통 요소 (2026-12 디자인 개편)
+
+- 색은 `app/globals.css`의 토큰 이름으로 쓴다: `bg-primary`(딥그린 #2D5F3F), `bg-primary-dark`, `bg-page`(오프화이트 배경), `bg-surface`(카드), `border-muted`, `text-ink`, `text-ink-sub`, `text-danger-ink`(경고 글자), `bg-danger`(경고 막대), `text-earth`·`text-sage`(보조색)
+- 예전 코드의 `green-700`·`green-800` 등도 같은 딥그린으로 보이게 바꿔 두었다. 새로 쓰는 코드는 토큰 이름을 쓴다
+- 글꼴은 Pretendard(`app/layout.tsx`에서 CDN으로 불러옴)
+- 화면 틀은 폭 480px 모바일 기둥(`components/AppShell.tsx`). 첫 화면(/)만 풀스크린, 홈·내 예약·마이페이지에는 하단 탭바
+- 버튼·카드 모양: `components/ui/styles.ts`의 `buttonClass("primary" | "outline" | ..., "md" | "lg")`, `cardClass`
+- 난이도·지역 뱃지: `components/ui/Badges.tsx`, 카드 페이드인: `components/ui/Reveal.tsx`, 누른 자리에서 퍼지는 효과: 버튼에 `data-ripple` 속성
+
 ## AI로 코딩할 때
 
 - 이 프로젝트는 Next.js 16이다. AI가 예전 버전 방식으로 코드를 쓰기 쉬우니, `package.json`의 버전을 알려 주고 그 기준으로 쓰라고 한다.

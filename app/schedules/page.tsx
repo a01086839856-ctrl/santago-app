@@ -1,12 +1,15 @@
-
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSchedules } from "@/lib/schedules";
 import ScheduleFilters from "@/components/ScheduleFilters";
 import AiSearchBox from "@/components/AiSearchBox";
-import { REGIONS, DIFFICULTIES } from "@/types";
+import ScheduleCard from "@/components/ScheduleCard";
+import LogoMark from "@/components/ui/LogoMark";
+import Reveal from "@/components/ui/Reveal";
+import { buttonClass, cardClass } from "@/components/ui/styles";
 
-// SFR-001 산행 일정 목록 및 필터
+// SFR-001 산행 일정 목록 및 필터 — 디자인 개편 B안 "맑은 아침"
+// (AI 검색 상자 → 지역·난이도·날짜 타일 → 촘촘한 일정 카드, 카드는 스크롤하면 차례로 나타남)
 type SchedulesPageProps = {
   searchParams: Promise<{
     region?: string | string[];
@@ -48,111 +51,75 @@ export default async function SchedulesPage({
     to,
   });
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
-          산행 일정 찾기
-        </h1>
+  const hasFilter = Boolean(region || difficulty || date || from || to || q);
 
-        <p className="mt-3 text-lg text-gray-600">
+  return (
+    // 휴대폰: 위에서 아래로 한 줄 / PC(1024px 이상): 왼쪽에 검색·필터(스크롤해도 고정), 오른쪽에 카드 2열
+    <main className="px-4 pb-8 pt-5 md:px-0 md:pt-8 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <section className="lg:sticky lg:top-[96px]">
+        <h1 className="text-[26px] font-bold tracking-tight md:text-[32px]">어디로 떠나볼까요?</h1>
+        <p className="mt-1.5 text-[17px] text-ink-sub">
           원하는 산행을 찾아 편안하게 버스로 떠나보세요.
         </p>
-      </div>
 
-      {/* AI 자연어 검색 (SFR-012, 윤태현) */}
-      <div className="mb-6">
-        <AiSearchBox
-          q={q}
-          region={region}
-          difficulty={difficulty}
-          from={from}
-          to={to}
-          failed={params.ai === "fail"}
-        />
-      </div>
-
-      {/* 지역·난이도·날짜 필터 */}
-      <div className="mb-8">
-        <Suspense fallback={<p>검색 조건을 불러오는 중...</p>}>
-          <ScheduleFilters />
-        </Suspense>
-      </div>
-
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">
-          다가오는 산행
-        </h2>
-
-        <p className="mt-2 text-lg text-gray-600">
-          총 {schedules.length}개의 산행 일정이 있습니다.
-        </p>
-      </div>
-
-      {schedules.length === 0 ? (
-        <div className="rounded-xl border p-8 text-center">
-          <p className="text-lg text-gray-600">
-            선택한 조건에 맞는 산행 일정이 없습니다.
-          </p>
+        {/* AI 자연어 검색 (SFR-012, 윤태현) */}
+        <div className="mt-4">
+          <AiSearchBox
+            q={q}
+            region={region}
+            difficulty={difficulty}
+            from={from}
+            to={to}
+            failed={params.ai === "fail"}
+          />
         </div>
-      ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {schedules.map((schedule) => {
-            const soldOut = schedule.remainingSeats === 0;
 
-            return (
-              <article
-                key={schedule.id}
-                className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
-              >
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-green-100 px-3 py-2 text-lg font-semibold text-green-800">
-                    {REGIONS[schedule.region]}
-                  </span>
-
-                  <span className="rounded-lg bg-gray-100 px-3 py-2 text-lg text-gray-700">
-                    {DIFFICULTIES[schedule.difficulty]}
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-bold text-gray-900">
-                  {schedule.title}
-                </h3>
-
-                <div className="mt-5 space-y-3 text-lg text-gray-700">
-                  <p>산 이름: {schedule.mountain}</p>
-
-                  <p>산행 날짜: {schedule.hikeDate}</p>
-
-                  <p>
-                    참가 비용:{" "}
-                    {schedule.price.toLocaleString("ko-KR")}원
-                  </p>
-
-                  <p
-                    className={
-                      soldOut
-                        ? "font-bold text-red-700"
-                        : "font-bold text-green-800"
-                    }
-                  >
-                    {soldOut
-                      ? "예약 마감"
-                      : `남은 좌석: ${schedule.remainingSeats}석`}
-                  </p>
-                </div>
-
-                <Link
-                  href={`/schedules/${schedule.id}`}
-                  className="mt-6 flex min-h-12 items-center justify-center rounded-xl bg-green-700 px-5 py-3 text-lg font-bold text-white hover:bg-green-800"
-                >
-                  자세히 보기
-                </Link>
-              </article>
-            );
-          })}
+        {/* 지역·난이도·날짜 필터 */}
+        <div className="mt-3">
+          <Suspense fallback={<div className="skeleton h-[136px] rounded-2xl" />}>
+            <ScheduleFilters />
+          </Suspense>
         </div>
-      )}
+      </section>
+
+      <section>
+        <div className="mb-2 mt-5 flex min-h-12 items-center justify-between lg:mt-0">
+          <h2 className="text-[18px] font-semibold text-ink-sub">
+            다가오는 산행 <strong className="text-ink">{schedules.length}개</strong>
+          </h2>
+          {hasFilter && (
+            <Link
+              href="/schedules"
+              className="flex min-h-12 items-center rounded-xl px-3 text-[17px] font-semibold text-primary hover:bg-primary-soft"
+            >
+              필터 초기화
+            </Link>
+          )}
+        </div>
+
+        {schedules.length === 0 ? (
+          <div className={`${cardClass} flex flex-col items-center gap-3 px-6 py-10 text-center`}>
+            <span className="text-sage">
+              <LogoMark size={52} sunColor="#B87355" />
+            </span>
+            <p className="text-[19px] font-bold">조건에 맞는 산행이 없어요</p>
+            <p className="text-[17px] text-ink-sub">지역이나 날짜를 바꿔서 다시 찾아보세요.</p>
+            <Link href="/schedules" data-ripple className={buttonClass("primary", "md", "mt-2")}>
+              필터 초기화
+            </Link>
+          </div>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+            {schedules.map((schedule, index) => (
+              <li key={schedule.id}>
+                <Reveal index={index} className="h-full">
+                  <ScheduleCard schedule={schedule} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }
