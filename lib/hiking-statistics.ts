@@ -61,11 +61,14 @@ export function calculateHikingStatistics(
   );
 
   const startDate = `${monthly[0].key}-01`;
+  const currentMonthKey = monthly[monthly.length - 1].key;
 
+  // 확정 예약은 산행 날짜가 아직 안 왔어도(이번 달 안이면) 집계한다.
+  // 결제하면 바로 그래프에 반영되도록 (2026-12-05 윤태현 결정)
   const completed = records.filter(
     (record) =>
       record.hikeDate >= startDate &&
-      record.hikeDate < today
+      record.hikeDate.slice(0, 7) <= currentMonthKey
   );
 
   let totalAmount = 0;
