@@ -1,37 +1,44 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
+import LogoMark from "@/components/ui/LogoMark";
+import { buttonClass } from "@/components/ui/styles";
 
-// 모든 화면 위에 보이는 공통 메뉴
-// 로그인 상태면 "OOO님"과 로그아웃 버튼, 아니면 로그인 링크를 보여 준다 (SFR-007)
-const menuClass =
-  "flex min-h-12 items-center rounded-lg px-3 font-medium hover:bg-gray-100";
-
+// 모든 화면 위에 보이는 공통 헤더 (랜딩 / 제외)
+// 왼쪽 로고(→ 산행 일정), 오른쪽은 로그인 상태면 이름 첫 글자 동그라미(→ 마이페이지)와 로그아웃,
+// 아니면 로그인 버튼 (SFR-007)
 export default async function SiteHeader() {
   const session = await getSession();
 
   return (
-    <header className="border-b border-gray-200 bg-white">
-      <nav className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-1 px-4 py-2">
-        <Link href="/" className="mr-auto text-2xl font-bold text-green-700">
+    <header className="sticky top-0 z-30 border-b border-muted bg-surface/95 backdrop-blur">
+      <nav className="flex items-center gap-2 px-4 py-2">
+        <Link
+          href="/schedules"
+          className="mr-auto flex min-h-12 items-center gap-2 text-[22px] font-bold tracking-tight text-primary"
+        >
+          <LogoMark />
           산타고
-        </Link>
-        <Link href="/schedules" className={menuClass}>
-          산행 일정
-        </Link>
-        <Link href="/mypage" className={menuClass}>
-          마이페이지
         </Link>
         {session ? (
           <>
-            <span className="px-2 font-medium text-gray-700">{session.name}님</span>
+            <Link
+              href="/mypage"
+              aria-label={`마이페이지 (${session.name}님)`}
+              className="flex size-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white"
+            >
+              {session.name.trim().charAt(0) || "산"}
+            </Link>
             <form action="/api/auth/logout" method="post">
-              <button type="submit" className={menuClass}>
+              <button
+                type="submit"
+                className="min-h-12 rounded-xl px-3 text-base font-semibold text-ink-sub hover:bg-page"
+              >
                 로그아웃
               </button>
             </form>
           </>
         ) : (
-          <Link href="/login" className={menuClass}>
+          <Link href="/login" className={buttonClass("outline", "md", "rounded-xl px-4 text-base")}>
             로그인
           </Link>
         )}
