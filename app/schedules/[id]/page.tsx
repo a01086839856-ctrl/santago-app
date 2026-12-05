@@ -2,6 +2,7 @@
 import KakaoMap from "@/components/KakaoMap";
 import AiHikeGuide from "@/components/AiHikeGuide";
 import KakaoDirectionsLink from "@/components/KakaoDirectionsLink";
+import MountainPhotoBanner from "@/components/MountainPhotoBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSchedule } from "@/lib/schedules";
@@ -37,6 +38,9 @@ export default async function ScheduleDetailPage({
       >
         ← 산행 일정 목록으로
       </Link>
+
+      {/* 디자인 개편: 산 사진 (사진이 있는 산만) */}
+      <MountainPhotoBanner mountain={schedule.mountain} />
 
       <div className="mb-8">
         <div className="mb-4 flex flex-wrap gap-2">
