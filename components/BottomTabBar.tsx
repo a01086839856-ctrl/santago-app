@@ -37,9 +37,9 @@ export default function BottomTabBar() {
   return (
     <nav
       aria-label="하단 메뉴"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-muted bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-muted bg-surface pb-[env(safe-area-inset-bottom)] min-[481px]:border-x"
     >
-      <ul className="mx-auto grid h-[76px] max-w-[480px] grid-cols-3">
+      <ul className="grid h-[76px] grid-cols-3">
         {TABS.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (

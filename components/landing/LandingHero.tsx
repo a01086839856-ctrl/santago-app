@@ -252,7 +252,7 @@ export default function LandingHero({ userName }: { userName: string | null }) {
                 <a
                   href="/api/auth/kakao?next=%2Fschedules"
                   data-ripple
-                  className={buttonClass("kakao", "md", "rounded-[14px] px-2 text-[17px]")}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-[#FEE500] px-2 text-[17px] font-bold text-black/85 hover:brightness-95"
                 >
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
                     <path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.4c.6.1 1.3.1 2 .1 5 0 9-3.1 9-6.9S17 4 12 4z" fill="#000000" />
@@ -262,7 +262,7 @@ export default function LandingHero({ userName }: { userName: string | null }) {
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a
                   href="/api/auth/google?next=%2Fschedules"
-                  className={buttonClass("google", "md", "rounded-[14px] border-0 px-2 text-[17px]")}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-white px-2 text-[17px] font-bold text-ink hover:bg-page"
                 >
                   <span aria-hidden="true" className="text-[19px] font-bold text-[#4285F4]">
                     G

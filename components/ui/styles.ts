@@ -25,6 +25,8 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   google: "border border-[#DAD5CC] bg-white text-ink hover:bg-page",
 };
 
+// extra에는 너비·그림자·바깥 여백처럼 겹치지 않는 클래스만 넣는다.
+// 크기·색·모서리를 extra로 다시 주면(예: px-2) 어느 쪽이 적용될지 보장되지 않는다.
 export function buttonClass(
   variant: ButtonVariant = "primary",
   size: ButtonSize = "md",
